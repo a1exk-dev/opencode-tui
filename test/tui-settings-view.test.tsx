@@ -58,12 +58,30 @@ test('the colors come from the dialog surface of the theme', async () => {
   const screen = await openedAtSidebar();
   expect(await screen.colorOf('Status sidebar settings')).toEqual(dialogTheme.text.base);
   expect(await screen.colorOf('Status sidebar settings', 'esc')).toEqual(dialogTheme.text.muted);
-  expect(await screen.colorOf('› Sidebar  ', 'Sidebar')).toEqual(ACCENT);
+  expect(await screen.colorOf('› Sidebar  ', 'Sidebar')).toEqual(dialogTheme.text.base);
   expect(await screen.colorOf('› Sidebar  ', 'on')).toEqual(dialogTheme.text.feedback.success.base);
   expect(await screen.colorOf('Sidebar mode')).toEqual(dialogTheme.text.base);
   expect(await screen.colorOf('Sidebar mode', 'replace')).toEqual(dialogTheme.text.base);
   await screen.press('return');
   expect(await screen.colorOf('› Sidebar  ', 'off')).toEqual(dialogTheme.text.faint);
+});
+
+test('only the selected row has the row background, and its sign has the main text color', async () => {
+  const screen = await openedAtSidebar();
+  // The first and the last column of the content of the dialog. The list starts in row 5, below the title row and the rule.
+  const highlighted = async (): Promise<ReadonlyArray<number>> => {
+    const rows = (await screen.dialog.frame()) ?? [];
+    return [...rows.keys()].filter((y) =>
+      [2, 57].every((x) => screen.dialog.bg(y, x)?.equals(dialogTheme.rowBackground)),
+    );
+  };
+  const signs = (): ReadonlyArray<unknown> => [7, 8].map((y) => screen.dialog.fg(y, 2));
+  const { base, faint } = dialogTheme.text;
+  expect(await highlighted()).toEqual([7]);
+  expect(signs()).toEqual([base, faint]);
+  await screen.pointAt('Sidebar mode');
+  expect(await highlighted()).toEqual([8]);
+  expect(signs()).toEqual([faint, base]);
 });
 
 describe('the keys', () => {
@@ -159,6 +177,9 @@ describe('a changed setting', () => {
       'append keeps the opencode sidebar items.',
       '• changed, reset: replace (default)',
     ]);
+    // On the row background, the mark has the main text color. The note is not a part of the row.
+    expect(await screen.colorOf('Sidebar mode', '•')).toEqual(dialogTheme.text.base);
+    expect(await screen.colorOf('• changed, reset', 'changed')).toEqual(ACCENT);
   });
 
   test('has the value of cli.json as the reset value', async () => {

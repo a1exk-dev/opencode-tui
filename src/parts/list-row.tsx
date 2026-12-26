@@ -17,7 +17,7 @@ const shownDetails = (details: ReadonlyArray<Label>): ReadonlyArray<Label> =>
   details.flatMap(({ text, color }) => (text === '' ? [] : [{ text: oneLine(text), color }]));
 
 // One item of a Sidebar plugin: the mark, then the name, and 1 or more details at the right edge. A row with no mark starts
-// with the name. A name as a string is in the base color, and each other string is in the muted color.
+// with the name. A name as a string is in the main text color, and each other string is in the muted color.
 export function ListRow(props: {
   // A text before the mark, for example `└ ` for an item that belongs to the item above it.
   readonly lead?: LabelText | undefined;

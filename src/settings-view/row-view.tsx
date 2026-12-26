@@ -2,7 +2,7 @@ import type { RGBA } from '@opentui/core';
 import type { JSX } from '@opentui/solid';
 import { Show } from 'solid-js';
 import { useReleaseClick } from '../parts/release-click.ts';
-import type { SidebarTheme } from '../theme.ts';
+import type { ReadableTheme } from '../readable-colors/readable-theme.ts';
 import { Cell } from './cell.tsx';
 import type { Row, Tone } from './row.ts';
 
@@ -34,10 +34,9 @@ export function RowView(props: {
   readonly id: string;
   readonly row: Row;
   readonly selected: boolean;
-  readonly theme: SidebarTheme;
+  readonly theme: ReadableTheme;
   readonly onSelect: () => void;
 }): JSX.Element {
-  const accent = (): RGBA => props.theme.hue.accent[500];
   const enter = (): void => {
     props.row.enter();
   };
@@ -58,6 +57,7 @@ export function RowView(props: {
       flexShrink={0}
       width="100%"
       height={1}
+      backgroundColor={props.selected ? props.theme.rowBackground : undefined}
       // The list can scroll below a pointer that does not move, so `onMouseOver` selects an incorrect row.
       onMouseMove={() => {
         props.onSelect();
@@ -68,7 +68,7 @@ export function RowView(props: {
     >
       <ClickCell
         text="› "
-        color={props.selected ? accent() : props.theme.text.faint}
+        color={props.selected ? props.theme.text.base : props.theme.text.faint}
         onClick={enter}
       />
       <Show when={props.row.toggle}>
@@ -83,23 +83,23 @@ export function RowView(props: {
         )}
       </Show>
       <box flexDirection="row" flexGrow={1} {...label}>
-        <Cell
-          text={props.row.label}
-          color={props.selected ? accent() : props.theme.text.base}
-          bold={props.selected}
-        />
+        <Cell text={props.row.label} color={props.theme.text.base} bold={props.selected} />
       </box>
       <Show when={props.selected && props.row.move}>
         {(move: () => NonNullable<Row['move']>): JSX.Element => (
           <box flexDirection="row" flexShrink={0}>
-            <ClickCell text="▲ " color={accent()} onClick={() => move()(-1)} />
-            <ClickCell text="▼ " color={accent()} onClick={() => move()(1)} />
-            <ClickCell text=" " color={accent()} onClick={enter} />
+            <ClickCell text="▲ " color={props.theme.text.base} onClick={() => move()(-1)} />
+            <ClickCell text="▼ " color={props.theme.text.base} onClick={() => move()(1)} />
+            <ClickCell text=" " color={props.theme.text.base} onClick={enter} />
           </box>
         )}
       </Show>
       <Show when={props.row.change?.changed()}>
-        <ClickCell text={`${CHANGED} `} color={accent()} onClick={enter} />
+        <ClickCell
+          text={`${CHANGED} `}
+          color={props.selected ? props.theme.text.base : props.theme.hue.accent[500]}
+          onClick={enter}
+        />
       </Show>
       <Show when={props.row.step !== undefined}>
         <ClickCell

@@ -12,7 +12,7 @@ export const SUPPORTED_VERSIONS: ReadonlyArray<number> = [CONTRACT_VERSION];
 // What the Sidebar gives to the shared parts of an External Sidebar plugin. The build of the author copies the shared parts, so a
 // copy does not see the Solid contexts of the Sidebar.
 export type Internal = {
-  // The theme and the clock.
+  // The theme, the clock, and the row background.
   readonly parts: Parts;
   // The terminal columns next to the title in the title row. The first layout sets the width, so read it while you draw.
   readonly titleRoom: () => number;

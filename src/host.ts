@@ -1,4 +1,5 @@
 import type { Plugin } from '@opencode/plugin/tui';
+import type { RGBA } from '@opentui/core';
 import type { FoldersAnswer, StatusRpc, TodowriteAnswer, ToolCountsAnswer } from './rpc.ts';
 import type { SidebarTheme } from './theme.ts';
 
@@ -259,6 +260,24 @@ type MessageListInput = Pick<
   'sessionID' | 'limit' | 'order' | 'cursor'
 >;
 
+// The colors that the Plugin reads from the opencode theme. A color can be too weak on its background, so the parts that draw get
+// their colors from `src/readable-colors/`. `src/tui.tsx` only selects the background of the Sidebar and the background of a dialog.
+export type OpencodeTheme = Pick<SidebarTheme, 'text' | 'border'> & {
+  readonly hue: { readonly accent: { readonly 400: RGBA } };
+  readonly background: {
+    // The background of a dialog, for the theme of the dialog surface.
+    readonly base: RGBA;
+    readonly raised: {
+      // The background of the Sidebar.
+      readonly base: RGBA;
+      // The background of the selected row and of the row below the pointer.
+      readonly max: RGBA;
+    };
+  };
+  // The colors of the added and the removed lines in a diff.
+  readonly diff: { readonly highlight: { readonly added: RGBA; readonly removed: RGBA } };
+};
+
 // The members of the Plugin Context that the Plugin uses. Only the entry `src/tui.tsx` reads the Plugin Context of this Plugin.
 // The entry gives each module only the members that the module uses.
 // Plugin.Context is assignable to Host, so a test can give a small fake with no type assertion.
@@ -273,9 +292,9 @@ export type Host = {
     readonly model: Pick<Context['ui']['model'], 'current'>;
   };
   readonly renderer: Pick<Context['renderer'], 'widthMethod'>;
-  readonly theme: SidebarTheme & {
+  readonly theme: OpencodeTheme & {
     // The colors on the background of a dialog.
-    readonly surface: (name: 'dialog') => SidebarTheme;
+    readonly surface: (name: 'dialog') => OpencodeTheme;
   };
   readonly keymap: Pick<Context['keymap'], 'commands' | 'layer'> & {
     // The mode is `modal` while a dialog of any owner is open.

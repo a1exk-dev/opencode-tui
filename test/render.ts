@@ -2,32 +2,66 @@ import type { CapturedFrame } from '@opentui/core';
 import { RGBA } from '@opentui/core';
 import type { JSX } from '@opentui/solid';
 import { testRender } from '@opentui/solid';
+import type { Host, OpencodeTheme } from '../src/host.ts';
+import type { SidebarTheme } from '../src/theme.ts';
 
-// The theme colors of the fake host. The values are not important, but each member has a different color.
+// The colors that the Plugin draws with the theme of the fake host. The values are not important, but each member has a different color.
 export const theme = {
   text: {
     base: RGBA.fromHex('#eeeeee'),
     muted: RGBA.fromHex('#888888'),
-    faint: RGBA.fromHex('#555555'),
+    faint: RGBA.fromHex('#666666'),
     feedback: {
       success: { base: RGBA.fromHex('#00cc66') },
       warning: { base: RGBA.fromHex('#ddbb00') },
-      error: { base: RGBA.fromHex('#dd2222') },
+      error: { base: RGBA.fromHex('#ee3333') },
     },
   },
   hue: { accent: { 500: RGBA.fromHex('#ff8800') } },
   border: { base: RGBA.fromHex('#444444') },
+  rowBackground: RGBA.fromHex('#223344'),
 };
 
-// The theme colors on the background of a dialog. They are different from the colors of `theme`.
+// The colors that the Plugin draws on the background of a dialog. They are different from the colors of `theme`.
 export const dialogTheme = {
   ...theme,
   text: {
     ...theme.text,
     base: RGBA.fromHex('#fefefe'),
     muted: RGBA.fromHex('#989898'),
-    feedback: { ...theme.text.feedback, error: { base: RGBA.fromHex('#ed3232') } },
+    feedback: { ...theme.text.feedback, error: { base: RGBA.fromHex('#ed5050') } },
   },
+  rowBackground: RGBA.fromHex('#332244'),
+};
+
+// Gives an opencode theme that has `colors`. Its dim accent is a color that the Plugin never draws.
+export const opencodeTheme = (
+  { text, hue, border }: SidebarTheme,
+  background: OpencodeTheme['background'],
+): OpencodeTheme => {
+  const accent = { 400: hue.accent[500], 500: RGBA.fromHex('#cc00cc') };
+  return {
+    text,
+    hue: { accent },
+    border,
+    background,
+    diff: {
+      highlight: { added: RGBA.fromHex('#66ffaa'), removed: RGBA.fromHex('#ffaaaa') },
+    },
+  };
+};
+
+// The theme of the fake host. The Plugin can draw each of its colors with no correction.
+export const hostTheme: Host['theme'] = {
+  ...opencodeTheme(theme, {
+    base: RGBA.fromHex('#0a0a0a'),
+    raised: { base: RGBA.fromHex('#141414'), max: theme.rowBackground },
+  }),
+  surface: () =>
+    opencodeTheme(dialogTheme, {
+      base: RGBA.fromHex('#101010'),
+      raised: { base: RGBA.fromHex('#181818'), max: dialogTheme.rowBackground },
+    }),
 };
 
 type Span = CapturedFrame['lines'][number]['spans'][number];
@@ -55,6 +89,15 @@ export function cellColor(
   column: number,
 ): RGBA | undefined {
   return cellSpan(lines, row, column)?.fg;
+}
+
+// The background of the cell at a row and a column, or undefined when no span covers the cell.
+export function cellBackground(
+  lines: CapturedFrame['lines'],
+  row: number,
+  column: number,
+): RGBA | undefined {
+  return cellSpan(lines, row, column)?.bg;
 }
 
 type Size = { readonly width: number; readonly height: number };

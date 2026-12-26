@@ -22,7 +22,7 @@ const GEAR_X = 37;
 const GEAR_Y = 1;
 
 const OPENCODE = 'opencode: 2.5.1';
-const STATUS_SIDEBAR = `status-sidebar: ${pkg.version}, inherit`;
+const STATUS_SIDEBAR = `status-sidebar: ${pkg.version}`;
 const ONE_ROW = `${OPENCODE} │ ${STATUS_SIDEBAR} ${GEAR}`;
 
 let screen: Screen | undefined;
@@ -85,17 +85,21 @@ describe('the rows of the versions footer', () => {
 });
 
 describe('the gear', () => {
-  test('has the accent color only while the pointer is on it', async () => {
+  test('has the row background and the main text color only while the pointer is on it', async () => {
     const footer = await openFooter();
-    const color = async (): Promise<RGBA | undefined> => {
+    // Gives the color of the gear, and the columns of its row that have the row background.
+    const look = async (): Promise<readonly [RGBA | undefined, ReadonlyArray<number>]> => {
       await footer.frame();
-      return footer.fg(GEAR_Y, GEAR_X);
+      const columns = Array.from({ length: WIDTH }, (_, x) => x).filter((x) =>
+        footer.bg(GEAR_Y, x)?.equals(theme.rowBackground),
+      );
+      return [footer.fg(GEAR_Y, GEAR_X), columns];
     };
-    expect(await color()).toEqual(theme.text.muted);
+    expect(await look()).toEqual([theme.text.muted, []]);
     await footer.point(GEAR_X, GEAR_Y);
-    expect(await color()).toEqual(theme.hue.accent[500]);
+    expect(await look()).toEqual([theme.text.base, [GEAR_X]]);
     await footer.point(GEAR_X - 1, GEAR_Y);
-    expect(await color()).toEqual(theme.text.muted);
+    expect(await look()).toEqual([theme.text.muted, []]);
   });
 
   // The screen draws a frame before the button goes up. A dialog that opens too early closes again.

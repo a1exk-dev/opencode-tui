@@ -285,7 +285,7 @@ These options do not show in the settings view.
 
 The Built-in Sidebar plugins use the same shared parts. A shared part and `useTheme` work only inside the Sidebar: in `create`, in the functions of the content, and in your components. In a different place, they throw an error.
 
-Each text of `ListRow`, `ClosedList`, and `Tally` is a string or a `Label`. A `Label` is an object with `text` and `color`. The name in a `ListRow` as a string has the base color. Each other string has the muted color.
+Each text of `ListRow`, `ClosedList`, and `Tally` is a string or a `Label`. A `Label` is an object with `text` and `color`. The name in a `ListRow` as a string has the main text color. Each other string has the muted color.
 
 ### `Mark` and `MARK_COLUMNS`
 
@@ -428,14 +428,16 @@ export function OldBuilds(props: { readonly names: ReadonlyArray<string> }) {
 
 ### `ClickItem`
 
-`ClickItem` makes an item that opens something with a left click. The action runs when the button goes up.
+`ClickItem` makes an item that opens something with a left click. The action runs when the button goes up. While the pointer is on the item, the item has a background.
 
-| Prop       | Value                                                                                                                            |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `onClick`  | The action.                                                                                                                      |
-| `children` | A function that draws the item. It gets the function `nameColor`, which gives the accent color while the pointer is on the item. |
+| Prop       | Value                                                                                                |
+| ---------- | ---------------------------------------------------------------------------------------------------- |
+| `onClick`  | The action.                                                                                          |
+| `children` | A function that draws the item. It gets the function `nameColor`, which gives the color of the name. |
 
-`nameColor()` gives the base color while the pointer is not on the item. `nameColor(color)` gives `color` in that case.
+While the pointer is on the item, `nameColor` gives the main text color, `theme.text.base`. Else `nameColor(color)` gives `color`, and `nameColor()` gives the main text color.
+
+The user can have version 1.0.0 of opencode-status-sidebar, which gives no background to `ClickItem`. While the pointer is on the item, `nameColor` then gives the accent color, and the item has no background.
 
 ```tsx
 import { ClickItem, ListRow } from '@a1exk-dev/opencode-status-sidebar/sdk';
@@ -499,14 +501,23 @@ export function DiskUse(props: { readonly used: number; readonly total: number }
 
 `useTheme()` gives the colors of the Sidebar. The names are the names of the opencode theme, and the type is `SidebarTheme`:
 
-| Color                                                                                                    | Use it for                                     |
-| -------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| `theme.text.base`                                                                                        | The names of the items.                        |
-| `theme.text.muted`                                                                                       | The details and the empty state.               |
-| `theme.text.faint`                                                                                       | A text that is less important than a detail.   |
-| `theme.text.feedback.success.base`, `theme.text.feedback.warning.base`, `theme.text.feedback.error.base` | A good result, work in progress, and an error. |
-| `theme.hue.accent[500]`                                                                                  | An item below the pointer.                     |
-| `theme.border.base`                                                                                      | A line.                                        |
+| Color                                                                                                    | Use it for                                          |
+| -------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| `theme.text.base`                                                                                        | The names of the items.                             |
+| `theme.text.muted`                                                                                       | The details and the empty state.                    |
+| `theme.text.faint`                                                                                       | A text that is less important than a detail.        |
+| `theme.text.feedback.success.base`, `theme.text.feedback.warning.base`, `theme.text.feedback.error.base` | A good result, work in progress, and an error.      |
+| `theme.hue.accent[500]`                                                                                  | A part that stands out, for example the newest bar. |
+| `theme.border.base`                                                                                      | A line.                                             |
+
+A color of the opencode theme can have too little contrast on the background of the Sidebar. `useTheme()` then gives a corrected color, so its value can be different from the value in the opencode theme:
+
+- `theme.text.base` never changes.
+- A weak accent becomes `theme.text.base`.
+- A weak success color can become the color for added lines in a diff. A weak error color can become the color for removed lines.
+- Each other weak color keeps its hue and becomes lighter or darker.
+
+With a transparent background, `useTheme()` gives the colors of the opencode theme. Also with a transparent background, `theme.hue.accent[500]` starts from the full accent of the opencode theme, `hue.accent[400]`, so it can differ from `hue.accent[500]` of that theme.
 
 Read a color in the JSX, for example `fg={theme.text.muted}`. The color then changes when the user changes the theme. A color that you store in a variable outside the JSX does not change.
 

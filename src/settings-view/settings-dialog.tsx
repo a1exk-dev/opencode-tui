@@ -3,8 +3,8 @@ import { For, Show } from 'solid-js';
 import type { Host } from '../host.ts';
 import { useReleaseClick } from '../parts/release-click.ts';
 import { Rule } from '../parts/rule.tsx';
+import type { ReadableTheme } from '../readable-colors/readable-theme.ts';
 import type { SettingsEditor } from '../settings/settings.ts';
-import type { SidebarTheme } from '../theme.ts';
 import { Cell } from './cell.tsx';
 import { LevelView } from './level-view.tsx';
 import type { LevelState } from './open-levels.ts';
@@ -20,7 +20,7 @@ const OUTER_ROWS = 6;
 // The title row with the names of the open levels, and the current level.
 export function SettingsDialog(props: {
   readonly keymap: Pick<Host['keymap'], 'layer'>;
-  readonly theme: SidebarTheme;
+  readonly theme: ReadableTheme;
   readonly edit: SettingsEditor;
   readonly onClose: () => void;
 }): JSX.Element {

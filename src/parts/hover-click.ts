@@ -8,7 +8,7 @@ export type HoverClick = {
   readonly handlers: ReleaseClick & { readonly onMouseOver: () => void };
 };
 
-// The handlers of `useReleaseClick` for a box that changes its color while the pointer is on it.
+// The handlers of `useReleaseClick` for a box that changes its look while the pointer is on it.
 export function useHoverClick(action: () => void): HoverClick {
   const [hover, setHover] = createSignal(false);
   const click = useReleaseClick(action);

@@ -2,7 +2,9 @@ import { usePlugin } from '@opencode/plugin/tui';
 import type { JSX } from '@opentui/solid';
 import { createRoot, createSignal, onCleanup } from 'solid-js';
 import { describe, expect, expectTypeOf, test, vi } from 'vitest';
+import type { EntryPlugin } from '../src/external/contract.ts';
 import { registerSidebarPlugin } from '../src/external/register.tsx';
+import { ClickItem } from '../src/parts/click-item.tsx';
 import { useTheme } from '../src/parts/context.ts';
 import { ListRow } from '../src/parts/list-row.tsx';
 import { Mark } from '../src/parts/mark.tsx';
@@ -13,11 +15,11 @@ import { rowLimitSetting } from '../src/settings/row-limit.ts';
 import { choiceSetting, toggleSetting } from '../src/settings/setting.ts';
 import { authorContext } from './author-context.ts';
 import type { Copy } from './author-copy.tsx';
-import { loadCopy } from './author-copy.tsx';
+import { loadCopy, loadOldCopy } from './author-copy.tsx';
 import { openExternal, TODO, warning } from './open-external.ts';
 import { BODY_ERRORS, expectSummaryError, failingSummary } from './plugin-errors.tsx';
 import { registry } from './registry-entries.ts';
-import { dialogTheme, theme } from './render.ts';
+import { dialogTheme, hostTheme, theme } from './render.ts';
 
 const ID = 'acme.weather';
 
@@ -219,7 +221,7 @@ describe('an incorrect External Sidebar plugin', () => {
 });
 
 const sameCopy = (): Promise<Copy> =>
-  Promise.resolve({ registerSidebarPlugin, useTheme, ListRow, Mark, Tally });
+  Promise.resolve({ registerSidebarPlugin, useTheme, ClickItem, ListRow, Mark, Tally });
 
 // The body has a moving mark, a row, and a text with a color of the theme. The folded title row has a tally.
 const addWithParts = async (load: () => Promise<Copy>, title = 'Weather'): Promise<void> => {
@@ -258,31 +260,18 @@ describe.each([
   ['its own copy of the shared parts', loadCopy],
 ])('an External Sidebar plugin with %s', (_case, load) => {
   test('draws in the new colors after a change of the theme', async () => {
-    const [current, setCurrent] = createSignal(theme);
+    const [current, setCurrent] = createSignal(hostTheme);
     await addWithParts(load);
-    const { frame, fg } = await openExternal(
-      {},
-      {
-        get text() {
-          return current().text;
-        },
-        get hue() {
-          return current().hue;
-        },
-        get border() {
-          return current().border;
-        },
-        surface: () => dialogTheme,
-      },
-    );
+    const { frame, fg } = await openExternal({ theme: current });
     const lines = await frame();
     const wind = lines.findIndex((row) => row.includes('wind'));
     expect(fg(wind, 5)).toEqual(theme.hue.accent[500]);
     expect(fg(wind + 1, 5)).toEqual(theme.text.base);
-    const accent = dialogTheme.text.feedback.error.base;
-    setCurrent({ ...dialogTheme, hue: { accent: { 500: accent } } });
+    // The Plugin corrects an accent that is as dark as the background: the accent becomes the main text color.
+    const { base } = hostTheme.background.raised;
+    setCurrent({ ...hostTheme, text: dialogTheme.text, hue: { accent: { 400: base } } });
     await frame();
-    expect(fg(wind, 5)).toEqual(accent);
+    expect(fg(wind, 5)).toEqual(dialogTheme.text.base);
     expect(fg(wind + 1, 5)).toEqual(dialogTheme.text.base);
   });
 
@@ -314,5 +303,75 @@ describe.each([
       options: { plugins: { [ID]: { startState: 'folded' } } },
     });
     expect(await rows()).toEqual([...TODO, row]);
+  });
+});
+
+// Gives each entry the `internal` of version 1.0.0, which has no row background.
+function useOldSidebar(): void {
+  const all = registry();
+  all.entries = all.entries.map((entry) => {
+    // The register function made the entry.
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+    const plugin = entry.plugin as EntryPlugin;
+    const create: EntryPlugin['create'] = ({ internal, ...input }) => {
+      const { theme: colors, clock } = internal.parts;
+      return plugin.create({
+        ...input,
+        internal: { ...internal, parts: { theme: colors, clock } },
+      });
+    };
+    return { ...entry, plugin: { ...plugin, create } };
+  });
+}
+
+// Gives the color of the name and tells if the item has the row background, before and while the pointer is on the item.
+const looks = async (copy: Copy, change?: () => void): Promise<ReadonlyArray<unknown>> => {
+  copy.registerSidebarPlugin(authorContext().context, {
+    id: ID,
+    title: 'Weather',
+    create: () => ({
+      render: (): JSX.Element => (
+        <copy.ClickItem onClick={() => undefined}>
+          {(nameColor): JSX.Element => <copy.ListRow name={{ text: 'Oslo', color: nameColor() }} />}
+        </copy.ClickItem>
+      ),
+    }),
+  });
+  change?.();
+  const { frame, fg, bg, point } = await openExternal();
+  const y = (await frame()).findIndex((row) => row.includes('Oslo'));
+  const look = (): readonly [unknown, boolean | undefined] => [
+    fg(y, 2),
+    bg(y, 2)?.equals(theme.rowBackground),
+  ];
+  const before = look();
+  await point(20, y);
+  await frame();
+  return [before, look()];
+};
+
+describe('the item of a ClickItem below the pointer', () => {
+  const { base } = theme.text;
+  const accent = theme.hue.accent[500];
+
+  test('has the row background and the main text color with a new copy', async () => {
+    expect(await looks(await loadCopy())).toEqual([
+      [base, false],
+      [base, true],
+    ]);
+  });
+
+  test('has the accent color and no row background with a copy of version 1.0.0', async () => {
+    expect(await looks(await loadOldCopy())).toEqual([
+      [base, false],
+      [accent, false],
+    ]);
+  });
+
+  test('has the accent color and no row background in a Sidebar that gives no row background', async () => {
+    expect(await looks(await loadCopy(), useOldSidebar)).toEqual([
+      [base, false],
+      [accent, false],
+    ]);
   });
 });

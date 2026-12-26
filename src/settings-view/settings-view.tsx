@@ -1,5 +1,6 @@
 import type { JSX } from '@opentui/solid';
 import type { Host } from '../host.ts';
+import type { ReadableTheme } from '../readable-colors/readable-theme.ts';
 import type { SettingsEditor } from '../settings/settings.ts';
 import { SettingsDialog } from './settings-dialog.tsx';
 
@@ -12,10 +13,11 @@ export type SettingsView = {
 };
 
 export function createSettingsView(
-  host: Pick<Host, 'theme'> & {
+  host: {
     readonly keymap: Pick<Host['keymap'], 'layer'>;
     readonly ui: Pick<Host['ui'], 'dialog'>;
   },
+  theme: ReadableTheme,
   edit: SettingsEditor,
 ): SettingsView {
   const { dialog } = host.ui;
@@ -29,12 +31,7 @@ export function createSettingsView(
     open: () => {
       dialog.show(
         (): JSX.Element => (
-          <SettingsDialog
-            keymap={host.keymap}
-            theme={host.theme.surface('dialog')}
-            edit={edit}
-            onClose={close}
-          />
+          <SettingsDialog keymap={host.keymap} theme={theme} edit={edit} onClose={close} />
         ),
         () => {
           isOpen = false;

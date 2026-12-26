@@ -326,22 +326,24 @@ describe('a click on a subagent', () => {
     screen.destroy();
   });
 
-  test('has the name in the accent color only while the pointer is on the row', async () => {
+  test('has the row background only while the pointer is on the row, and keeps the color of each text', async () => {
     const screen = await openAgents({ tree: pair });
     await screen.frame();
-    const colors = async (): Promise<ReadonlyArray<unknown>> => {
-      await screen.frame();
-      return [screen.fg(2, 5), screen.fg(3, 5), screen.fg(4, 7), screen.fg(3, 30)];
-    };
     const { base, muted } = theme.text;
-    const accent = theme.hue.accent[500];
-    expect(await colors()).toEqual([muted, base, base, muted]);
+    // Gives the rows that have the row background: the group row, and the 2 subagents below it.
+    const highlighted = async (): Promise<ReadonlyArray<number>> => {
+      await screen.frame();
+      const colors = [screen.fg(2, 5), screen.fg(3, 5), screen.fg(4, 7), screen.fg(3, 30)];
+      expect(colors).toEqual([muted, base, base, muted]);
+      return [2, 3, 4].filter((row) => screen.bg(row, 30)?.equals(theme.rowBackground));
+    };
+    expect(await highlighted()).toEqual([]);
     await screen.point(30, 3);
-    expect(await colors()).toEqual([muted, accent, base, muted]);
+    expect(await highlighted()).toEqual([3]);
     await screen.point(2, 4);
-    expect(await colors()).toEqual([muted, base, accent, muted]);
+    expect(await highlighted()).toEqual([4]);
     await screen.point(6, 2);
-    expect(await colors()).toEqual([muted, base, base, muted]);
+    expect(await highlighted()).toEqual([]);
     screen.destroy();
   });
 });

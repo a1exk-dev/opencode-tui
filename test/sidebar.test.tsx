@@ -8,7 +8,7 @@ import { body, drawSidebar, fromStub, Pass } from './draw-sidebar.tsx';
 import { drawColors, drawFrame, theme } from './render.ts';
 
 describe('Sidebar', () => {
-  test('draws the blank rows around the body in the base text color of the opencode theme', async () => {
+  test('draws the blank rows around the body in the main text color of the opencode theme', async () => {
     const plugins: Array<StubPlugin> = [{ id: 'todo', title: 'Todo', render: body('task row') }];
     const { rows, fg } = await drawColors(
       (): JSX.Element => (

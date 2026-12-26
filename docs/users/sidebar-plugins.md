@@ -25,7 +25,7 @@ The Header is at the top of the Sidebar. It shows the path of the session folder
 
 A count of 0 does not show, except for `↑` and `↓`. The git rows do not show when the folder has no git repo. The Header reads the git state on the machine of the TUI.
 
-Below the Sidebar plugins, the versions footer shows the version of opencode, the version of this Plugin, and the name of the Theme. A Theme is a set of colors for the parts that the Plugin draws. The Theme `inherit` takes each color from the current opencode theme.
+Below the Sidebar plugins, the versions footer shows the version of opencode and the version of this Plugin.
 
 ## All Sidebar plugins
 
@@ -37,7 +37,7 @@ These facts apply to each Built-in Sidebar plugin:
 - A left click on a row with `+` opens it, and a left click on a row with `−` closes it.
 - Each list, description, and server starts closed after a restart, after you fold the Sidebar plugin, and after you change the session tab.
 - In a list, a long name ends with `…`.
-- While the pointer is on a title row, a subagent, or a shell, its name has the accent color.
+- While the pointer is on a title row, a subagent, or a shell, its row has a background.
 - In a folded title row, a count of 0 does not show. In a narrow Sidebar, the gaps get shorter.
 - When a Sidebar plugin has an error, its body shows the error text. The other Sidebar plugins continue to draw.
 

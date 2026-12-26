@@ -13,6 +13,7 @@ import { onLeftClick } from '../parts/left-click.ts';
 import { Rule } from '../parts/rule.tsx';
 import { TitleRoomProvider } from '../parts/title-room.ts';
 import type { SidebarPluginContent } from '../plugins/plugin.ts';
+import type { ReadableTheme } from '../readable-colors/readable-theme.ts';
 import type { SidebarTheme } from '../theme.ts';
 import { createWidth } from '../width.ts';
 
@@ -44,7 +45,7 @@ export type SidebarProps = {
   // Tells if the Sidebar plugin with the id is folded.
   readonly folded: (id: string) => boolean;
   readonly onToggle: (id: string, folded: boolean) => void;
-  readonly theme: SidebarTheme;
+  readonly theme: ReadableTheme;
   // Tells if the animations of opencode are on.
   readonly animations: () => boolean;
   readonly provider: SidebarPluginProvider;
@@ -55,6 +56,9 @@ export function Sidebar(props: SidebarProps): JSX.Element {
     clock: createMovingClock(() => props.animations()),
     get theme(): SidebarTheme {
       return props.theme;
+    },
+    get rowBackground(): RGBA {
+      return props.theme.rowBackground;
     },
   };
   return (
@@ -94,7 +98,7 @@ export function Sidebar(props: SidebarProps): JSX.Element {
 type FoldProps = {
   readonly folded: boolean;
   readonly onToggle: () => void;
-  readonly theme: SidebarTheme;
+  readonly theme: ReadableTheme;
 };
 
 type PluginRowProps = FoldProps & {
@@ -204,6 +208,7 @@ function TitleRow(props: PluginBlockProps): JSX.Element {
     <box
       flexDirection="row"
       width="100%"
+      backgroundColor={hover() ? props.theme.rowBackground : undefined}
       onSizeChange={props.titleRoom.onSizeChange}
       onMouseDown={onLeftClick(() => {
         props.onToggle();
@@ -215,15 +220,10 @@ function TitleRow(props: PluginBlockProps): JSX.Element {
         setHover(false);
       }}
     >
-      <text fg={hover() ? props.theme.hue.accent[500] : props.theme.text.muted}>
+      <text fg={hover() ? props.theme.text.base : props.theme.text.muted}>
         {markerOf(props.folded)}
       </text>
-      <text
-        flexShrink={1}
-        wrapMode="none"
-        truncate
-        fg={hover() ? props.theme.hue.accent[500] : props.theme.text.base}
-      >
+      <text flexShrink={1} wrapMode="none" truncate fg={props.theme.text.base}>
         <b>{titleOf(props.title)}</b>
       </text>
       <box

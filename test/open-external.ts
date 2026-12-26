@@ -1,5 +1,4 @@
 import { onTestFinished } from 'vitest';
-import type { Host } from '../src/host.ts';
 import { fakeGit } from './fake-git.ts';
 import { fakeHost } from './fake-host.ts';
 import { BUILTIN_IDS } from './open-settings.ts';
@@ -17,16 +16,15 @@ export type Opened = Screen & {
 };
 
 // Starts the Plugin and draws the Sidebar. Only `Todo` of the Built-in Sidebar plugins is on.
-export async function openExternal(input: HostInput = {}, theme?: Host['theme']): Promise<Opened> {
+export async function openExternal(input: HostInput = {}): Promise<Opened> {
   const off = BUILTIN_IDS.filter((id) => id !== 'todo');
-  const made = fakeHost({
+  const fake = fakeHost({
     ...input,
     settings: {
       ...Object.fromEntries(off.map((id) => [`plugins.${id}.enabled`, false])),
       ...input.settings,
     },
   });
-  const fake = theme === undefined ? made : { ...made, host: { ...made.host, theme } };
   const screen = await openSidebar(fake, fakeGit().git);
   onTestFinished(() => {
     screen.release();

@@ -202,7 +202,7 @@ describe('the ended subagents', () => {
     screen.destroy();
   });
 
-  test('opens the session with a left click, and has the accent color only under the pointer', async () => {
+  test('opens the session with a left click, and has the main text color only under the pointer', async () => {
     const tree = named('one', 'two');
     const screen = await openEnded({ tree: () => tree });
     await screen.frame();
@@ -210,12 +210,8 @@ describe('the ended subagents', () => {
     await screen.frame();
     await screen.point(30, 6);
     await screen.frame();
-    const { muted } = theme.text;
-    expect([screen.fg(5, 5), screen.fg(6, 5), screen.fg(6, 34)]).toEqual([
-      muted,
-      theme.hue.accent[500],
-      muted,
-    ]);
+    const { base, muted } = theme.text;
+    expect([screen.fg(5, 5), screen.fg(6, 5), screen.fg(6, 34)]).toEqual([muted, base, muted]);
     await screen.click(30, 6, MouseButtons.RIGHT);
     expect(screen.opened).toEqual([]);
     await screen.click(30, 6);

@@ -10,6 +10,7 @@ import type { Host, SlotClaim } from './host.ts';
 import { trackSubagents } from './known-subagents.ts';
 import { agentsPlugin } from './plugins/agents/agents.tsx';
 import { builtinPlugins } from './plugins/builtin-plugins.ts';
+import { readableTheme } from './readable-colors/readable-theme.ts';
 import { releaseAll } from './release-all.ts';
 import { PLUGIN_ID } from './rpc.ts';
 import { createSessionFamily } from './session-family.ts';
@@ -97,15 +98,25 @@ function startInOwner(host: Host, provider: SidebarPluginProvider, git: RunGit):
   if (settingsKey.warning !== undefined) {
     warn(settingsKey.warning);
   }
+  // Each part that draws gets its colors from these 2 themes, and not from the opencode theme.
+  const sidebarTheme = readableTheme(
+    () => host.theme,
+    ({ background }) => background.raised.base,
+  );
+  const dialogTheme = readableTheme(
+    () => host.theme.surface('dialog'),
+    ({ background }) => background.base,
+  );
   const versions = { opencode: host.app.version, statusSidebar: pkg.version };
   const startSidebar = (fold: FoldState, openSettings: () => void): (() => void) => {
     // It continues while the Sidebar is hidden, so it is not a part of the Sidebar.
     const background = collectBackgroundData(host);
-    const dialogs = createOutputDialogs(host);
+    const dialogs = createOutputDialogs(host, dialogTheme);
     const renders = {
       content: (input: { readonly sessionID: string }): JSX.Element => (
         <SessionSidebar
           host={host}
+          theme={sidebarTheme}
           sessionID={input.sessionID}
           background={background}
           dialogs={dialogs}
@@ -116,7 +127,7 @@ function startInOwner(host: Host, provider: SidebarPluginProvider, git: RunGit):
         />
       ),
       footer: (): JSX.Element => (
-        <VersionsFooter versions={versions} theme={host.theme} onOpenSettings={openSettings} />
+        <VersionsFooter versions={versions} theme={sidebarTheme} onOpenSettings={openSettings} />
       ),
     };
     const mode = createMemo(settings.read.sidebarMode);
@@ -132,7 +143,7 @@ function startInOwner(host: Host, provider: SidebarPluginProvider, git: RunGit):
     { data: host.data, storage: host.storage, ui: { toast: toasts } },
     settings.read.startStates,
   );
-  const view = createSettingsView(host, settings.edit);
+  const view = createSettingsView(host, dialogTheme, settings.edit);
   runWhile(settings.read.sidebar, () => startSidebar(fold, view.open));
   // Only the setting `toasts` controls the toasts. They also show with `sidebar` off.
   onCleanup(startWorkToasts(host, toasts, settings.read.own(agentsPlugin).toasts));

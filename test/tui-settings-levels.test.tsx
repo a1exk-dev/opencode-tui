@@ -5,7 +5,6 @@ import { helpOf, levelsOf, listOf, openSettingsView } from './open-settings-view
 import { dialogTheme } from './render.ts';
 
 const SUCCESS = dialogTheme.text.feedback.success.base;
-const ACCENT = dialogTheme.hue.accent[500];
 
 let view: OpenedView | undefined;
 afterEach(() => {
@@ -169,7 +168,7 @@ describe('the level Plugins', () => {
       const screen = await opened([...PLUGINS, 'up'], {
         settings: { [`plugins.agents.${name}`]: value },
       });
-      expect(await screen.colorOf('Agents & shells', '•')).toEqual(ACCENT);
+      expect(await screen.colorOf('Agents & shells', '•')).toEqual(dialogTheme.text.base);
       expect(await helpOf(screen)).toEqual([HELP, '• changed, enter shows the changed settings']);
     },
   );
@@ -218,7 +217,7 @@ describe('a move in the level Plugins', () => {
     });
     expect((await screen.rows()).join('\n').match(/[▲▼]/gu)).toEqual(['▲', '▼']);
     expect((await screen.rows())[3]).toMatch(/ {2}▲ ▼ {2}• folded ›$/u);
-    expect(await screen.colorOf('Speed', '▲')).toEqual(ACCENT);
+    expect(await screen.colorOf('Speed', '▲')).toEqual(dialogTheme.text.base);
     await screen.clickOn('Speed', '▼');
     expect((await titlesOf(screen)).slice(0, 3)).toEqual(['Context', 'Todo', 'Speed']);
     expect(await screen.selectedRow()).toBe('Speed');

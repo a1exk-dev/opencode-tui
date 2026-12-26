@@ -39,13 +39,27 @@ describe('ClickItem', () => {
     d.destroy();
   });
 
-  test('gives the name the base color or the given color, and the accent color below the pointer', async () => {
+  test('gives the name the main text color or the given color, and always the main text color below the pointer', async () => {
     const { d } = await drawItem();
     expect([d.fg(2, 2), d.fg(3, 2)]).toEqual([theme.text.base, theme.text.muted]);
     await d.click(4, 2);
     await d.frame();
-    const accent = theme.hue.accent[500];
-    expect([d.fg(2, 2), d.fg(3, 2)]).toEqual([accent, accent]);
+    const { base } = theme.text;
+    expect([d.fg(2, 2), d.fg(3, 2)]).toEqual([base, base]);
+    d.destroy();
+  });
+
+  test('has the row background on each of its rows only below the pointer', async () => {
+    const { d } = await drawItem();
+    const backgrounds = async (): Promise<ReadonlyArray<boolean | undefined>> => {
+      await d.frame();
+      return [1, 2, 3, 4].map((row) => d.bg(row, 29)?.equals(theme.rowBackground));
+    };
+    expect(await backgrounds()).toEqual([false, false, false, false]);
+    await d.click(4, 2);
+    expect(await backgrounds()).toEqual([false, true, true, false]);
+    await d.click(4, 4);
+    expect(await backgrounds()).toEqual([false, false, false, false]);
     d.destroy();
   });
 });

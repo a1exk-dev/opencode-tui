@@ -23,7 +23,7 @@ import type { FakeDialogs } from './fake-dialog.tsx';
 import { fakeDialogs } from './fake-dialog.tsx';
 import type { ToastOptions, Write } from './fakes.ts';
 import { fakeStorage, fakeToast } from './fakes.ts';
-import { dialogTheme, theme } from './render.ts';
+import { hostTheme } from './render.ts';
 
 // The host saves each store under the file name `plugin.<id>.<key>`. It throws for a name that does not match this rule.
 export const STORAGE_SEGMENT = /^[a-zA-Z0-9][a-zA-Z0-9._-]*$/;
@@ -38,6 +38,8 @@ export type FakeJob = Job;
 
 type FakeHostInput = {
   readonly options?: RawOptions;
+  // The opencode theme. The default is a theme with only readable colors.
+  readonly theme?: () => Host['theme'];
   // The saved settings by their flat names, for example `plugins.mcp.enabled`.
   readonly settings?: RawOptions;
   // The result of each write of the fold state and of the settings.
@@ -149,6 +151,7 @@ export const shellNotFound = ({ id }: { readonly id: string }): Promise<never> =
 // A small fake of the Plugin Context. It records what the Plugin gives to the host.
 export function fakeHost({
   options = {},
+  theme = () => hostTheme,
   settings = {},
   write,
   commands = () => [],
@@ -229,7 +232,9 @@ export function fakeHost({
     options,
     app: { version: '2.5.1' },
     renderer: { widthMethod: 'unicode' },
-    theme: { ...theme, surface: () => dialogTheme },
+    get theme() {
+      return theme();
+    },
     keymap: { commands, layer: dialogs.layer, mode: { current: dialogs.mode } },
     data: {
       on: (type, handler) => {

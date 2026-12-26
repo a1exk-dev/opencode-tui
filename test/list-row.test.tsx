@@ -206,7 +206,7 @@ describe('ListRow', () => {
     d.destroy();
   });
 
-  test('gives the base color to a name as a string, and the muted color to each other string', async () => {
+  test('gives the main text color to a name as a string, and the muted color to each other string', async () => {
     const d = await drawSidebar([
       withRow((): JSX.Element => (
         <>

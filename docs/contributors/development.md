@@ -289,7 +289,7 @@ The `version` of an entry is the contract version, a whole number. The contract 
 
 - The `plugin` of the entry.
 - The input and the result of `create`, with the settings.
-- The theme, the clock, and the width of the title row in the field `internal`.
+- The theme, the clock, the row background, and the width of the title row in the field `internal`. The row background is optional, because an older version of this Plugin does not give it.
 
 Obey these rules when you change the contract:
 

@@ -71,7 +71,7 @@ describe('the Sidebar plugin Speed', () => {
     screen.destroy();
   });
 
-  test('draws bold values in the base color and the names in the muted color', async () => {
+  test('draws bold values in the main text color and the names in the muted color', async () => {
     const screen = await open();
     await screen.frame();
     const columns = [2, 16, 31];

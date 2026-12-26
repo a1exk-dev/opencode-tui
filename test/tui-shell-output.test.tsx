@@ -1,4 +1,3 @@
-import type { RGBA } from '@opentui/core';
 import type { JSX } from '@opentui/solid';
 import { createSignal } from 'solid-js';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
@@ -138,17 +137,18 @@ describe('the output dialog of a shell', () => {
     screen.destroy();
   });
 
-  test('has the name in the accent color only under the pointer', async () => {
+  test('has the row background and the main text color under the pointer', async () => {
     const screen = await openShells();
-    const name = async (): Promise<RGBA | undefined> => {
+    const isHighlighted = async (): Promise<boolean | undefined> => {
       await screen.frame();
-      return screen.fg(SHELL_ROW, 6);
+      expect(screen.fg(SHELL_ROW, 6)).toEqual(theme.text.base);
+      return screen.bg(SHELL_ROW, 6)?.equals(theme.rowBackground);
     };
-    expect(await name()).toEqual(theme.text.base);
+    expect(await isHighlighted()).toBe(false);
     await screen.point(20, SHELL_ROW);
-    expect(await name()).toEqual(theme.hue.accent[500]);
+    expect(await isHighlighted()).toBe(true);
     await screen.point(20, 0);
-    expect(await name()).toEqual(theme.text.base);
+    expect(await isHighlighted()).toBe(false);
     screen.destroy();
   });
 

@@ -7,6 +7,7 @@ import type { SlotClaim as Claim } from '../src/host.ts';
 import plugin, { start } from '../src/tui.tsx';
 import { fakeGit } from './fake-git.ts';
 import { fakeHost, findClaim, STORAGE_SEGMENT } from './fake-host.ts';
+import { GEAR } from './glyphs.ts';
 import { drawColors, drawFrame, theme } from './render.ts';
 
 // The entry test has no Plugin Context, so each Sidebar plugin draws with no provider.
@@ -101,9 +102,8 @@ describe('the Plugin entry', () => {
       width: 60,
       height: 2,
     });
-    expect(frame.split('\n')[0]).toContain(
-      `opencode: 2.5.1 │ status-sidebar: ${pkg.version}, inherit`,
-    );
+    const versions = `opencode: 2.5.1 │ status-sidebar: ${pkg.version}`;
+    expect(frame.split('\n')[0]).toBe(`${versions.padEnd(59)}${GEAR}`);
   });
 
   test('draws the sidebar footer in the colors of the opencode theme', async () => {
@@ -122,14 +122,12 @@ describe('the Plugin entry', () => {
       separator: at('│'),
       statusSidebarLabel: at('status-sidebar:'),
       statusSidebarVersion: at(pkg.version),
-      themeName: at('inherit'),
     }).toEqual({
       opencodeLabel: theme.text.muted,
       opencodeVersion: theme.text.base,
       separator: theme.text.faint,
       statusSidebarLabel: theme.text.muted,
       statusSidebarVersion: theme.text.base,
-      themeName: theme.text.base,
     });
   });
 

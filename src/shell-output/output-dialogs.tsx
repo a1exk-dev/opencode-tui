@@ -1,6 +1,7 @@
 import type { JSX } from '@opentui/solid';
 import type { Host } from '../host.ts';
 import type { BackgroundShell } from '../shells.ts';
+import type { SidebarTheme } from '../theme.ts';
 import { OutputDialog } from './output-dialog.tsx';
 
 export type OutputDialogs = {
@@ -11,10 +12,11 @@ export type OutputDialogs = {
 };
 
 export function createOutputDialogs(
-  host: Pick<Host, 'theme' | 'keymap'> & {
+  host: Pick<Host, 'keymap'> & {
     readonly client: Pick<Host['client'], 'shell'>;
     readonly ui: Pick<Host['ui'], 'dialog'>;
   },
+  theme: SidebarTheme,
 ): OutputDialogs {
   const { dialog } = host.ui;
   let isOpen = false;
@@ -30,7 +32,7 @@ export function createOutputDialogs(
           <OutputDialog
             host={host}
             shell={{ id: shellID, command, location: { directory } }}
-            theme={host.theme.surface('dialog')}
+            theme={theme}
             onClose={close}
           />
         ),

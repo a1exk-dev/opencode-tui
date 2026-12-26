@@ -4,7 +4,7 @@ import { useTerminalDimensions } from '@opentui/solid';
 import { createEffect, createSignal, For } from 'solid-js';
 import type { Host, KeymapCommand } from '../host.ts';
 import { Rule } from '../parts/rule.tsx';
-import type { SidebarTheme } from '../theme.ts';
+import type { ReadableTheme } from '../readable-colors/readable-theme.ts';
 import { Cell } from './cell.tsx';
 import { KEYS } from './keys.ts';
 import type { LevelState } from './open-levels.ts';
@@ -35,7 +35,7 @@ export function LevelView(props: {
   // Goes 1 level back. It gives false when the dialog must close.
   readonly onBack: () => boolean;
   readonly keymap: Pick<Host['keymap'], 'layer'>;
-  readonly theme: SidebarTheme;
+  readonly theme: ReadableTheme;
 }): JSX.Element {
   const size = useTerminalDimensions();
   const [keyRows, setKeyRows] = createSignal(1);

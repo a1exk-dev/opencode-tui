@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Correct each color that is hard to read in the Sidebar and the dialogs, and use the full accent of the opencode theme. External Sidebar plugins get the same colors ([#243](https://github.com/a1exk-dev/opencode-status-sidebar/pull/243)) (Aliaksandr Katkou)
+- Show a background, not the accent color, on the selected row of the settings view and on the row below the pointer ([#243](https://github.com/a1exk-dev/opencode-status-sidebar/pull/243)) (Aliaksandr Katkou)
+
+### Removed
+
+- Remove the theme name `inherit` from the versions footer ([#243](https://github.com/a1exk-dev/opencode-status-sidebar/pull/243)) (Aliaksandr Katkou)
+
 ## [1.0.0] - 2026-12-24
 
 _First release, for opencode 2.5.1 or newer._

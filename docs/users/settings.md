@@ -29,6 +29,8 @@ The first 3 ways also work on the home screen and while the Sidebar is off. In t
 
 ### Keys and mouse
 
+The selected row has a background.
+
 | Key              | What it does                                                                                                        |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------- |
 | `↑` `↓`          | Selects a row. After the last row, the first row follows.                                                           |

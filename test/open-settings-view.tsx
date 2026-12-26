@@ -49,7 +49,7 @@ export async function startPlugin(
 export type OpenedView = StartedPlugin & {
   // Gives the rows of the settings view that have text. It throws when no dialog is open.
   readonly rows: () => Promise<ReadonlyArray<string>>;
-  // The label of the selected row. The label of only this row has the accent color.
+  // The label of the selected row. Only this row has the row background.
   readonly selectedRow: () => Promise<string | undefined>;
   // Clicks on the text in the row that has `label`.
   readonly clickOn: (label: string, text?: string, button?: MouseButton) => Promise<void>;
@@ -107,7 +107,7 @@ export async function openSettingsView(input?: Input, terminal?: Terminal): Prom
       }));
       return labels.find(
         ({ x, y, label }) =>
-          label !== undefined && plugin.dialog.fg(y, x)?.equals(dialogTheme.hue.accent[500]),
+          label !== undefined && plugin.dialog.bg(y, x)?.equals(dialogTheme.rowBackground),
       )?.label;
     },
     clickOn: async (label, text = label, button = undefined) => {

@@ -36,10 +36,6 @@ _Avoid_: Internal plugin, default plugin
 A **Sidebar plugin** that a user adds and that does not ship with this **Plugin**. The author can be the user or a different person.
 _Avoid_: Third-party plugin, custom plugin
 
-**Theme**:
-A named set of colors for the parts that this **Plugin** draws. The `inherit` Theme takes each color from the current opencode theme.
-_Avoid_: Palette, skin
-
 **Current session**:
 The session on the screen. It can also be the session of a subagent.
 _Avoid_: Active session, open session

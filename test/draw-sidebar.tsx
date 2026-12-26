@@ -4,11 +4,11 @@ import { ManualClock } from '@opentui/core/testing';
 import type { JSX } from '@opentui/solid';
 import { testRender } from '@opentui/solid';
 import type { SidebarPluginContent } from '../src/plugins/plugin.ts';
+import type { ReadableTheme } from '../src/readable-colors/readable-theme.ts';
 import type { Folded } from '../src/sidebar/fold-state.ts';
 import type { ReadyPlugin } from '../src/sidebar/sidebar.tsx';
 import { Sidebar } from '../src/sidebar/sidebar.tsx';
-import type { SidebarTheme } from '../src/theme.ts';
-import { cellColor, theme as hostTheme } from './render.ts';
+import { cellBackground, cellColor, theme as hostTheme } from './render.ts';
 
 export function Pass(props: { readonly children: JSX.Element }): JSX.Element {
   return props.children;
@@ -69,10 +69,12 @@ export function createAdvance(
 }
 
 export type Draw = {
-  // Draws the Sidebar and gives its rows below the Header. Row 0 of `frame`, `fg`, and `click` is the first of them.
+  // Draws the Sidebar and gives its rows below the Header. Row 0 of each function is the first of them.
   readonly frame: () => Promise<Array<string>>;
   // The fg of a cell in the last frame, or undefined when no span covers the cell.
   readonly fg: (row: number, column: number) => RGBA | undefined;
+  // The background of a cell in the last frame, or undefined when no span covers the cell.
+  readonly bg: (row: number, column: number) => RGBA | undefined;
   // A left click, or a click with a different button.
   readonly click: (x: number, y: number, button?: MouseButton) => Promise<void>;
   // The left button goes down, and it stays down until `release`.
@@ -89,7 +91,7 @@ type DrawOptions = {
   // Tells if the animations of opencode are on.
   readonly animations?: () => boolean;
   readonly width?: number;
-  readonly theme?: () => SidebarTheme;
+  readonly theme?: () => ReadableTheme;
 };
 
 // Draws the Sidebar with stub Sidebar plugins, which can be a list that changes, and with a path that fits 1 row.
@@ -147,6 +149,7 @@ export async function drawSidebar(
   return {
     frame,
     fg: (row, column) => cellColor(t.captureSpans().lines, row + HEADER_ROWS, column),
+    bg: (row, column) => cellBackground(t.captureSpans().lines, row + HEADER_ROWS, column),
     click,
     press: async (x, y) => {
       await t.mockMouse.pressDown(x, y + HEADER_ROWS);

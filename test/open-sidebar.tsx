@@ -10,13 +10,15 @@ import { start } from '../src/tui.tsx';
 import { createAdvance, Pass } from './draw-sidebar.tsx';
 import type { fakeHost } from './fake-host.ts';
 import { findClaim } from './fake-host.ts';
-import { cellColor, cellSpan } from './render.ts';
+import { cellBackground, cellColor, cellSpan } from './render.ts';
 
 export type Screen = {
   // Lets each result that is ready arrive, draws the Sidebar, and gives its rows.
   readonly frame: () => Promise<Array<string>>;
   // The fg of a cell in the last frame, or undefined when no span covers the cell.
   readonly fg: (row: number, column: number) => RGBA | undefined;
+  // The background of a cell in the last frame, or undefined when no span covers the cell.
+  readonly bg: (row: number, column: number) => RGBA | undefined;
   // Tells if the cell is bold in the last frame.
   readonly bold: (row: number, column: number) => boolean;
   // The number of rows of the full Sidebar in the last frame, with the blank rows at its end.
@@ -41,11 +43,12 @@ export type Screen = {
   readonly show: (shown: boolean) => void;
   // Stops the Plugin.
   readonly release: () => void;
-  // The open dialog. The position of `fg` and `scroll` is inside its box.
+  // The open dialog. The position of each function is inside its box.
   readonly dialog: {
     // Draws the screen and gives the rows of the dialog, with no space at the ends. It gives undefined with no open dialog.
     readonly frame: () => Promise<ReadonlyArray<string> | undefined>;
     readonly fg: (row: number, column: number) => RGBA | undefined;
+    readonly bg: (row: number, column: number) => RGBA | undefined;
     readonly scroll: (direction: 'up' | 'down', row: number) => Promise<void>;
     readonly click: (x: number, y: number, button?: MouseButton) => Promise<void>;
     // Moves the pointer with no button.
@@ -148,6 +151,8 @@ export async function openSidebar(
       },
       fg: (row, column) =>
         cellColor(t.captureSpans().lines, row + dialogBox().y, column + dialogBox().x),
+      bg: (row, column) =>
+        cellBackground(t.captureSpans().lines, row + dialogBox().y, column + dialogBox().x),
       scroll: async (direction, row) => {
         await t.mockMouse.scroll(dialogBox().x + 5, dialogBox().y + row, direction);
       },
@@ -165,6 +170,7 @@ export async function openSidebar(
       t.resize(columns, rows);
     },
     fg: (row, column) => cellColor(t.captureSpans().lines, row, column),
+    bg: (row, column) => cellBackground(t.captureSpans().lines, row, column),
     bold: (row, column) => hasAttribute(row, column, TextAttributes.BOLD),
     struck: (row, column) => hasAttribute(row, column, TextAttributes.STRIKETHROUGH),
     selected: () => t.renderer.getSelection()?.getSelectedText() ?? '',
@@ -206,7 +212,7 @@ const RULE = /^─+$/;
 // The Built-in Sidebar plugins in the sequence of the Sidebar.
 const SEQUENCE = ['Context', 'Speed', 'Todo', 'Skills', 'MCP', 'Agents & shells'] as const;
 
-// Gives only the rows of one Sidebar plugin. Row 0 of `frame`, `fg`, `bold`, `struck`, `click`, and `point` is its title row. `height`
+// Gives only the rows of one Sidebar plugin. Row 0 of each function is its title row. `height`
 // counts the rows from the title row to the next rule or to the end of the Sidebar. The position comes from the last frame, so call `frame`
 // before the other functions.
 export function onlyPlugin(screen: Screen, title: (typeof SEQUENCE)[number]): Screen {
@@ -234,6 +240,7 @@ export function onlyPlugin(screen: Screen, title: (typeof SEQUENCE)[number]): Sc
       return own.at(-1) === '' ? own.slice(0, -1) : own;
     },
     fg: (row, column) => screen.fg(row + top, column),
+    bg: (row, column) => screen.bg(row + top, column),
     bold: (row, column) => screen.bold(row + top, column),
     struck: (row, column) => screen.struck(row + top, column),
     height: () => (end ?? screen.height()) - top,

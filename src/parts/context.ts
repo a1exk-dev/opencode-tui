@@ -1,3 +1,4 @@
+import type { RGBA } from '@opentui/core';
 import { createContext, useContext } from 'solid-js';
 import type { SidebarTheme } from '../theme.ts';
 import type { MovingClock } from './clock.ts';
@@ -6,6 +7,8 @@ import type { MovingClock } from './clock.ts';
 export type Parts = {
   readonly theme: SidebarTheme;
   readonly clock: MovingClock;
+  // The background of the row below the pointer. An older version of this Plugin does not give it to the copy of an author.
+  readonly rowBackground?: RGBA | undefined;
 };
 
 const PartsContext = createContext<Parts>();
